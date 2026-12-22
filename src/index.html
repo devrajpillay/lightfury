@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#112134">
+<title>Whiteout — Dragon Chase</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23dcff36' d='M0 33L16 5l6 11 5-8 13 25H0'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9 9 0 0 1 10 2Z"/></symbol>
+  <symbol id="lockerIcon" viewBox="0 0 24 24"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 6-3-1v10H7V11l-3 1-2-6Z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-13h-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="rear" viewBox="0 0 24 24"><path d="M2 12C7 3 17 3 22 12 17 21 7 21 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="locked" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="crest" viewBox="0 0 78 44">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M0 41 32 1l9.8 14.3L51 5l26 36H63L50.2 21 44 28l8 13H38L30.8 29.5 21.5 41H0ZM18 34l13.2-11.8 3.4 1.6-3.4-7.3Z"/>
+    <path fill="#d7ff34" stroke="none" d="M46 29.5 51 24l11 17h-9z"/>
+  </symbol>
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8a5 5 0 0 1 0 8M18 4.5a10 10 0 0 1 0 15"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 8h4V4m8 0v4h4M4 16h4v4m8 0v-4h4"/></symbol>
+  <symbol id="gearIcon" viewBox="0 0 24 24"><path d="m10 2-.67 2.43-1.81.97-2.47-.53-2.14 3.62L4.6 10.4v3.2l-1.69 1.91 2.14 3.62 2.47-.53 1.81.97L10 22h4l.67-2.43 1.81-.97 2.47.53 2.14-3.62-1.69-1.91v-3.2l1.69-1.91-2.14-3.62-2.47.53-1.81-.97L14 2z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5c0 4.5-2.5 7-6 7s-6-2.5-6-7V3zm0 2H2c0 4 1 6 5 6m11-6h4c0 4-1 6-5 6m-5 4v5m-4 1h8"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5.5h10c3 0 4 4 5 10 .7 4.8-2.3 5-4.6 2L15 15H9l-2.4 2.5c-2.3 3-5.3 2.8-4.6-2 1-6 2-10 5-10Z"/><path d="M6 10.5h4M8 8.5v4m7-1h.1m2.1-2.2h.1"/></symbol>
+  <symbol id="fast" viewBox="0 0 24 24"><path stroke-width="3" d="m4 5 7 7-7 7m9-14 7 7-7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="gate" viewBox="0 0 24 24"><path d="M5 22V2m0 2q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8"/><path d="M10 2h4m-2 0v3m0 4v5l3 2M18 7l2-2"/></symbol>
+</svg>
+<canvas id="view" aria-label="Downhill snowboarding in 3D"></canvas>
+<div id="shade"></div>
+<header>
+  <svg class="logo"><use href="#crest"/></svg>
+  <nav>
+    <button id="sky" class="round" title="Change time of day"><svg><use href="#sun"/></svg><span id="skyLabel">Local</span></button>
+    <button class="round" id="how" title="Controls" aria-label="Controls"><svg><use href="#pad"/></svg></button>
+    <button class="round" id="sound" title="Mute (M)" aria-label="Mute"><svg><use href="#audio"/></svg></button>
+    <button class="round" id="options" title="Settings" aria-label="Settings"><svg><use href="#gearIcon"/></svg></button>
+    <button class="round" id="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
+    <button class="round" id="camera" title="Change camera (C)" aria-label="Change camera"><svg><use href="#cam"/></svg></button>
+    <button class="round" id="pauseGame" title="Pause (Esc)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  </nav>
+</header>
+<main id="home">
+  <section class="title">
+    <div class="eyebrow"><i></i>Dragon Chase</div>
+    <h1>Whiteout</h1>
+    <div class="actions">
+      <button class="block primary" id="drop"><span>Drop in <svg><use href="#fast"/></svg></span></button>
+      <button class="block" id="openGear"><span><svg><use href="#lockerIcon"/></svg>Locker</span></button>
+    </div>
+  </section>
+  <footer>
+    <div id="location">
+      <div class="arrows">
+        <button class="round" id="previous" aria-label="Previous run"><svg><use href="#prev"/></svg></button>
+        <button class="round" id="nextRun" aria-label="Next run"><svg><use href="#next"/></svg></button>
+      </div>
+      <div class="route" aria-live="polite">
+        <strong><svg><use href="#pin"/></svg><span id="runName"></span></strong>
+        <div class="sub"><b id="difficulty"></b><i></i><span id="length"></span><i></i><span id="temp"></span></div>
+      </div>
+    </div>
+    <div class="best"><svg><use href="#trophy"/></svg><div><div class="label">Personal best</div><strong id="best"></strong></div></div>
+  </footer>
+</main>
+<div id="gear" hidden>
+  <section class="closet">
+    <div class="balance"><b>Locker</b><span id="careerXP"></span></div>
+    <div class="tabs"><button data-gear="hero">Riders</button><button data-gear="board">Boards</button></div>
+    <div class="showcase">
+      <button class="round" data-gear="prev" aria-label="Previous item"><svg><use href="#prev"/></svg></button>
+      <div aria-live="polite"><h2 id="itemName"></h2><p id="info"></p></div>
+      <button class="round" data-gear="next" aria-label="Next item"><svg><use href="#next"/></svg></button>
+    </div>
+    <div id="rack"></div>
+    <div class="level"><span id="unlockMsg"></span><div><i id="xpBar"></i></div></div>
+    <button class="block primary" data-gear="equip"><span>Equip</span></button>
+  </section>
+  <button class="round" data-gear="close" aria-label="Exit locker"><svg><use href="#close"/></svg></button>
+  <button class="round" data-gear="turn" aria-label="Rotate rider">↻</button>
+</div>
+<div id="hud" hidden>
+  <button id="pursuit" title="Look back (V)" aria-label="Look back"><svg><use href="#rear"/></svg><span id="gap"></span></button>
+  <div id="thruster"><span><svg><use href="#bolt"/></svg><b id="power"></b></span><div><i></i></div></div>
+  <button id="deploy" hidden>Open parachute <kbd>E</kbd></button>
+  <div class="score"><div class="label" id="slopeTitle"></div><strong id="points">0</strong> <span id="streak"></span></div>
+  <div class="progress"><div class="line"><div id="fill"></div></div><svg><use href="#gate"/></svg><span id="remaining"></span></div>
+  <div class="speed"><span id="speed">0</span> KM/H<div id="bars"></div></div>
+  <div id="race"><div><svg><use href="#stopwatch"/></svg><span id="elapsed"></span></div><div><svg><use href="#gate"/></svg><span id="hits"></span></div></div>
+  <div class="status" id="status" hidden><div id="callout"></div><span id="detail"></span></div>
+  <div class="charge" hidden><div></div></div>
+  <div id="hint"></div>
+  <div class="touch">
+    <div><button data-key="KeyA" aria-label="Carve left"><svg><use href="#prev"/></svg></button><button data-key="KeyD" aria-label="Carve right"><svg><use href="#next"/></svg></button></div>
+    <div><button data-key="KeyS">Brake</button><button data-key="KeyW">Tuck</button><button class="jump" data-key="Space">Jump</button><button class="boostKey" data-key="KeyB" aria-label="Boost"><svg><use href="#bolt"/></svg></button></div>
+  </div>
+</div>
+<div id="overlay" hidden>
+  <section id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="round" id="closeModal" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="modalTitle"></h2>
+    <div id="inside"></div>
+  </section>
+</div>
+<div id="loading"><svg class="logo"><use href="#crest"/></svg>Loading mountain</div>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>

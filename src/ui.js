@@ -1,0 +1,256 @@
+const coarse=matchMedia('(pointer:coarse)');
+function titleTexture(){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d'),rand=random(273);
+  c.width=920;c.height=460;
+  for(let j=0;j<7000;j++){
+    const x=rand()*920,y=rand()*460,r=rand()**5*4+.52;
+    ctx.fillStyle='rgba(10,26,45,'+((.14+rand()*.52)*(.2+.8*y/460))+')';
+    ctx.fillRect(x,y,r,rand()*r);
+  }
+  document.documentElement.style.setProperty('--grit','url('+c.toDataURL()+')');
+}
+function applySettings(){
+  let b=$('#sound');
+  b.title=(settings.sound?'Mute':'Unmute')+' (M)';
+  b.setAttribute('aria-label',b.title);
+  b.querySelector('use').setAttribute('href',settings.sound?'#audio':'#mute');
+  scale=settings.quality==='Low'?.59:1;
+  if(software&&phase==='ride'&&settings.quality!=='High')scale=.42;
+  dirty=true;mixSound();save();
+}
+function updateCourse(){
+  updateSkyLabel();
+  $('#runName').textContent=run.name;
+  $('#difficulty').textContent=run.level;
+  $('#difficulty').className='lv'+course;
+  $('#length').textContent=(run.length/1000).toFixed(1)+' km';
+  $('#temp').textContent=run.temp+'°C';
+  $('#best').textContent=number(bests[course])+' PTS';
+  $('#slopeTitle').textContent=run.name;
+  dirty=true;
+}
+function changeRun(by){
+  if(!loaded||panel||phase!=='home')return;
+  course=(course+by+3)%3;
+  setupMountain();reset();updateCourse();
+}
+function clearInput(){
+  if(player)player.look=false;
+  keys.clear();inputJump=releaseJump=false;
+  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
+}
+function closePanel(){
+  panel='';$('#overlay').hidden=true;
+  $('#home').inert=$('header').inert=$('#hud').inert=false;
+  document.activeElement.blur();clearInput();last=performance.now();mixSound();
+}
+function home(){
+  phase='home';closePanel();applySettings();reset();updateCourse();
+  $('#home').hidden=false;$('#hud').hidden=true;
+  document.body.classList.remove('playing');
+}
+function drop(){
+  if(!loaded)return;
+  phase='ride';closePanel();applySettings();reset();player.speed=5.7;
+  accumulator=0;slow=fastFrames=0;
+  $('#home').hidden=true;$('#hud').hidden=false;
+  document.body.classList.add('playing');
+  $('#hint').textContent='Ride between the green flags';
+  hud();unlock();fx('click');
+}
+let record=false;
+function finish(){
+  phase='finished';record=score()>bests[course];
+  bests[course]=max(bests[course],score());bankRun();show('finish');fx('finish');
+}
+function action(text,cmd,primary=false,sub=false){
+  return '<button class="block '+(primary?'primary':'')+(sub?' muted':'')+'" data-act="'+cmd+'"><span>'+text+'</span></button>';
+}
+const row=(name,val)=>'<div class="row"><span>'+name+'</span><span>'+val+'</span></div>';
+function show(name){
+  clearInput();panel=name;mixSound();
+  const prev=phase==='ride'?'pause':'close';
+  let title='',text='';
+  if(name==='controls'){
+    title='Controls';
+    const cap=(...keys)=>keys.map(k=>'<kbd>'+k+'</kbd>').join(' ');
+    text='<p>Outrun Rimehorn. Green gates refill boost and raise your multiplier. Blue strips fire the jets. Cliff launches are automatic.</p>';
+    text+=coarse.matches?row('Carve / spin','Left or right arrow')+row('Charge a jump','Hold, then release Jump')+row('Grab in the air','Hold Grab')+row('Gain speed / slow down','Tuck / Brake')+row('Boost / look back','Bolt / Dragon')+row('High drops','Tap Open parachute'):
+      row('Carve / air spin',cap('A','D')+' or '+cap('←','→'))+
+      row('Tuck / brake',cap('W','S')+' or '+cap('↑','↓'))+
+      row('Hold and release to jump',cap('Space'))+row('Grab in the air',cap('X')+' or '+cap('Shift'))+
+      row('Boost / parachute / look back',cap('B','E','V'))+row('Camera / restart / pause',cap('C','R','Esc'));
+    text+='<p>Release turns to line up landings. Hitting a tree at 72 km/h or a rock at 87 km/h ends the run. Slow down too long and the dragon catches you. Finish or lose to earn locker XP.</p>'+action('Got it',prev,true);
+  }else if(name==='settings'){
+    title='Settings';
+    const toggle=(name,key,value)=>row(name,'<button data-act="'+key+'">'+value+'</button>');
+    text=row('Scout jacket','<div class="swatches">'+shellColors.map((c,i)=>'<button aria-label="'+['Orange','Lime','Teal','White','Pink'][i]+' jacket" data-act="suit'+i+'" aria-pressed="'+(settings.suit===i)+'" class="swatch" style="background:#'+c.toString(16)+'"></button>').join('')+'</div>');
+    text+=toggle('Sky lighting','sky',settings.sky)+toggle('Audio','sound',settings.sound?'On':'Off')+toggle('Synth soundtrack','music',settings.music?'On':'Off')+
+      toggle('Chase camera','cam',settings.cam?'Close':'Wide')+toggle('Camera tilt','motion',settings.motion?'On':'Off')+
+      toggle('Resolution','quality',settings.quality)+action('Done',prev,true);
+  }else if(name==='pause'){
+    title='Paused';
+    text='<p>'+run.name+' &nbsp; / &nbsp; '+duration(runTime)+' &nbsp; / &nbsp; '+number(score())+' PTS</p>';
+    text+=action('Resume','close',true)+action('Restart run','drop')+action('Controls','controls')+action('Settings','settings')+action('Exit to menu','home',false,true);
+  }else if(name==='lost'){
+    title='Run over';
+    const p=player;
+    text='<div class="label">'+p.reason+(p.lastImpact?' · '+p.lastImpact+' KM/H':'')+'</div><div class="bigscore">'+number(score())+' PTS</div>'+
+      row('Distance',number(p.s)+' m')+row('Top speed',round(p.maxSpeed*3.6)+' km/h')+recap()+
+      action('Try again','drop',true)+action('Locker','openGear')+action('Exit to menu','home',false,true);
+  }else if(name==='finish'){
+    title='Run complete';
+    text='<div class="label">'+(record?'New personal best':run.name)+'</div><div class="bigscore">'+number(score())+' PTS</div>'+
+      row('Time',duration(runTime))+row('Gates',player.hits+' / '+gates.length)+row('Top speed',round(player.maxSpeed*3.6)+' km/h')+
+      row('Longest air',player.bigAir.toFixed(2)+' s')+row('Biggest spin',player.bestSpin+'°')+recap()+action('Ride again','drop',true)+action('Locker','openGear')+action('Exit to menu','home');
+  }
+  $('#modalTitle').textContent=title;
+  $('#inside').innerHTML=text;
+  $('#overlay').hidden=false;
+  $('#home').inert=$('header').inert=$('#hud').inert=true;
+  $('#modal').scrollTop=0;
+  $('#closeModal').hidden=name==='finish'||name==='lost';
+}
+function back(){
+  if(gearPreview)return hideLocker();
+  if(phase==='finished'||phase==='lost')home();
+  else if(panel&&phase==='ride'&&panel!=='pause')show('pause');
+  else if(panel)closePanel();
+  else if(phase==='ride')show('pause');
+}
+function press(key,down){
+  if(key==='KeyV')player.look=down;
+  if(down)keys.add(key);else keys.delete(key);
+  if(key==='Space'){
+    if(down&&!player.air)inputJump=true;
+    if(!down&&inputJump){releaseJump=true;inputJump=false}
+  }
+}
+function hud(){
+  const p=player;
+  $('#speed').textContent=round(p.speed*3.6);
+  $('#points').textContent=number(score());
+  $('#streak').textContent=p.multi>1?'×'+p.multi:'';
+  $('#hits').textContent=p.hits+' / '+gates.length;
+  $('#remaining').textContent=number(max(0,run.length-p.s))+' M TO FINISH';
+  $('#fill').style.width=(p.s/run.length*100)+'%';
+  $('#elapsed').textContent=duration(runTime);
+  $('#bars').childNodes.forEach((v,i)=>v.classList.toggle('on',i<round(p.speed*.61)));
+  $('.charge').hidden=!inputJump;
+  $('.charge div').style.width=(p.charge*100)+'%';
+  if(coarse.matches){
+    $('.jump').textContent=p.canopy?'Glide':p.air?'Grab':'Jump';
+    $('.jump').disabled=p.canopy;
+    $('.boostKey').disabled=p.canopy;
+    if(!p.air)keys.delete('KeyX');
+  }
+  let name='',details='',bad=false;
+  if(p.canopy){
+    name='PARACHUTE';details=round(p.y-hill(p.x,p.s))+' m above snow';
+  }else if(p.cliff&&p.air<.88){
+    name=p.cliff.tall?'SUMMIT DROP':'CLIFF JUMP';details=p.cliff.h+' m drop';
+  }else if(p.air>.08){
+    name=(round(abs(p.rotation)/PI)*180||'')+(abs(p.rotation)>PI*.5?'° ':'')+(p.grab>.4?'GRAB':'AIR');
+    details=p.air.toFixed(2)+' s';
+  }else if(notice&&runTime-notice.time<1.45){
+    name=notice.name;details=notice.details;bad=!notice.good;
+  }
+  $('#status').hidden=!name;
+  $('#callout').textContent=name;$('#detail').textContent=details;$('#status').classList.toggle('bad',bad);
+  updateChaseHud();
+}
+function setting(key){
+  if(key.startsWith('suit'))settings.suit=+key.slice(-1);
+  else if(key==='quality')settings.quality=({Auto:'High',High:'Low',Low:'Auto'})[settings.quality];
+  else settings[key]=!settings[key];
+  applySettings();
+}
+function full(){
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else document.documentElement.requestFullscreen?.().catch(()=>{$('#fullscreen').hidden=true});
+}
+document.addEventListener('fullscreenchange',()=>{
+  $('#fullscreen use').setAttribute('href',document.fullscreenElement?'#shrink':'#expand');
+  $('#fullscreen').title=document.fullscreenElement?'Exit fullscreen':'Fullscreen (F)';
+});
+if(!document.fullscreenEnabled)$('#fullscreen').hidden=true;
+document.addEventListener('click',e=>{
+  if(!loaded)return;
+  if(e.target===$('#overlay'))return back();
+  const item=e.target.closest('button');
+  if(!item||item.dataset.key)return;
+  if(e.detail)item.blur();
+  unlock();fx('click');
+  const cmd=item.dataset.act||item.id;
+  if(item.dataset.gear)return gearAction(item.dataset.gear);
+  switch(cmd){
+    case 'openGear':return openLocker();
+    case 'pursuit':player.look=!player.look;return;
+    case 'deploy':return deploy();
+    case 'sky':cycleSky();if(panel==='settings')show('settings');return;
+    case 'drop':return drop();
+    case 'previous':return changeRun(-1);
+    case 'nextRun':return changeRun(1);
+    case 'sound':case 'music':case 'cam':case 'motion':case 'quality':
+      setting(cmd);if(panel==='settings')show('settings');break;
+    case 'camera':return setting('cam');
+    case 'fullscreen':return full();
+    case 'options':case 'settings':return show('settings');
+    case 'how':case 'controls':return show('controls');
+    case 'pauseGame':case 'pause':return show('pause');
+    case 'home':return home();
+    case 'closeModal':return back();
+    case 'close':return closePanel();
+    default:if(cmd.startsWith('suit')){setting(cmd);show('settings')}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!loaded||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  let code=e.code;
+  if((code==='Space'||code==='Enter')&&e.target.closest('button')&&(phase!=='ride'||panel))return;
+  if(code==='Tab')return;
+  e.preventDefault();unlock();
+  if(code==='Escape'||code==='KeyP')return back();
+  if(code==='KeyM'){setting('sound');if(panel==='settings')show('settings');return}
+  if(code==='KeyF')return full();
+  if(gearPreview){
+    if(code==='ArrowLeft'||code==='ArrowRight')gearAction(code==='ArrowLeft'?'prev':'next');
+    if(code==='Enter')gearAction('equip');
+    return;
+  }
+  if(panel){
+    if(code==='Enter'){
+      if(phase==='finished'||phase==='lost')drop();else back();
+    }
+    return;
+  }
+  if(phase==='home'){
+    if(code==='Enter'||code==='Space')drop();
+    if(code==='ArrowLeft'||code==='ArrowRight')changeRun(code==='ArrowLeft'?-1:1);
+    return;
+  }
+  if(code==='KeyE')return deploy();
+  if(code==='KeyR')drop();
+  else if(code==='KeyC')setting('cam');
+  else press(code,true);
+});
+document.addEventListener('keyup',e=>{if(loaded)press(e.code,false)});
+for(let btn of document.querySelectorAll('.touch button')){
+  let key;
+  btn.onpointerdown=e=>{
+    if(phase!=='ride'||panel)return;
+    btn.setPointerCapture(e.pointerId);btn.classList.add('pressed');
+    key=btn.dataset.key==='Space'&&player.air?'KeyX':btn.dataset.key;
+    press(key,true);
+  };
+  btn.onlostpointercapture=()=>{btn.classList.remove('pressed');press(key,false)};
+}
+window.addEventListener('blur',()=>{clearInput();if(phase==='ride'&&!panel)show('pause')});
+window.addEventListener('resize',()=>{dirty=true});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loading').textContent='Restoring mountain';$('#loading').hidden=false});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+$('#bars').innerHTML='<b></b>'.repeat(22);
+titleTexture();
+start().catch(e=>{
+  console.error(e);$('#loading').textContent='Mountain failed to load. Reload to retry.';
+});

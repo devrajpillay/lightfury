@@ -1,0 +1,8 @@
+# Keep baked assets and the standalone build byte-for-byte reproducible.
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.sh text eol=lf
+*.cpp text eol=lf
+/index.html -diff linguist-generated=true
+assets/* -text
