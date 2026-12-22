@@ -26,12 +26,13 @@ Choose a course with the lower-left arrows, then select **Drop In**. The sky fol
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Carve or spin | A / D or left / right | Left / right arrows |
+| Steer on snow, in the air or under the chute | A / D or left / right | Hold or slide across the arrows |
 | Tuck or brake | W / S or up / down | Tuck / Brake |
 | Jump | Hold and release Space | Hold and release Jump |
 | Grab in the air | Hold X or Shift | Hold Grab |
+| Spin in the air | Hold X or Shift while steering | Hold Grab while steering |
 | Fire thrusters | Hold B or Z | Hold the lightning bolt |
-| Open parachute on summit drops | E | Open parachute |
+| Open parachute on summit drops | E | Open chute |
 | Look behind | Hold V | Tap Dragon, then Return |
 | Switch camera | C | Camera icon |
 | Pause | Esc or P | Pause icon |
@@ -42,7 +43,7 @@ Choose a course with the lower-left arrows, then select **Drop In**. The sky fol
 ## Riding tips
 
 - Pass between green flags to recharge boost and build a multiplier up to 5×. Blue chevrons fire the thrusters automatically.
-- Release the turn before landing to straighten the board. Landing a half-turn switches your leading foot.
+- Use the arrows to adjust your landing line. Release Grab to straighten the board after a spin. Landing a half-turn switches your leading foot.
 - Orange cliff markers lead to long jumps. Cyan markers signal a summit drop. Open the chute early for more steering time, or wait for automatic deployment. Steer left and right under the canopy.
 - A tree impact at 72 km/h or a rock impact at 87 km/h ends the run. Slower crashes cost speed and reset the multiplier. Brake too long and Rimehorn catches you.
 - Finishing or losing banks the run score as XP. Preview and equip eight original riders and six boards in the Locker. Decks change edge response, top speed and thruster duration. Progress and settings are saved in local browser storage when available.
@@ -50,6 +51,8 @@ Choose a course with the lower-left arrows, then select **Drop In**. The sky fol
 ## Build and test
 
 With Node.js installed, run `node tools/build.js` to rebuild the standalone index file. Run `node tools/test.js` to simulate all three descents and check impacts, boost, the dragon chase, landings, glides, unlocks and character geometry. Both commands use Node built-ins.
+
+For optional touch tests, install Playwright and Chromium and run `node tools/mobile-test.js` after building. This uses Chromium phone and tablet emulation to check control visibility, simulated safe areas, two-finger steering, jump cancellation, spins, boost, chute deployment and pause recovery. Set `CHROME` to choose a Chromium executable.
 
 - `src/math.js`, `src/shaders.js` and `src/render.js` implement mesh generation and WebGL rendering.
 - `src/world.js` and `src/terrain.js` define the mountain, cliff profiles, boost strips and obstacles.

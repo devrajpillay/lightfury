@@ -1,4 +1,4 @@
-const coarse=matchMedia('(pointer:coarse)');
+const contacts=new Map();
 function titleTexture(){
   const c=document.createElement('canvas'),ctx=c.getContext('2d'),rand=random(273);
   c.width=920;c.height=460;
@@ -36,7 +36,7 @@ function changeRun(by){
 }
 function clearInput(){
   if(player)player.look=false;
-  keys.clear();inputJump=releaseJump=false;
+  contacts.clear();touchKeys.clear();keys.clear();inputJump=releaseJump=false;
   document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
 }
 function closePanel(){
@@ -75,12 +75,13 @@ function show(name){
     title='Controls';
     const cap=(...keys)=>keys.map(k=>'<kbd>'+k+'</kbd>').join(' ');
     text='<p>Outrun Rimehorn. Green gates refill boost and raise your multiplier. Blue strips fire the jets. Cliff launches are automatic.</p>';
-    text+=coarse.matches?row('Carve / spin','Left or right arrow')+row('Charge a jump','Hold, then release Jump')+row('Grab in the air','Hold Grab')+row('Gain speed / slow down','Tuck / Brake')+row('Boost / look back','Bolt / Dragon')+row('High drops','Tap Open parachute'):
-      row('Carve / air spin',cap('A','D')+' or '+cap('←','→'))+
+    text+=touchScreen?row('Steer on snow or in air','Hold or slide across arrows')+row('Charge a jump','Hold, then release Jump')+row('Grab in the air','Hold Grab')+row('Air spin','Grab + steer')+row('Gain speed / slow down','Tuck / Brake')+row('Boost / look back','Bolt / Dragon')+row('High drops','Tap Open chute'):
+      row('Steer on snow or in air',cap('A','D')+' or '+cap('←','→'))+
       row('Tuck / brake',cap('W','S')+' or '+cap('↑','↓'))+
       row('Hold and release to jump',cap('Space'))+row('Grab in the air',cap('X')+' or '+cap('Shift'))+
+      row('Air spin','Grab + steer')+
       row('Boost / parachute / look back',cap('B','E','V'))+row('Camera / restart / pause',cap('C','R','Esc'));
-    text+='<p>Release turns to line up landings. Hitting a tree at 72 km/h or a rock at 87 km/h ends the run. Slow down too long and the dragon catches you. Finish or lose to earn locker XP.</p>'+action('Got it',prev,true);
+    text+='<p>Release Grab to line up your landing. Hitting a tree at 72 km/h or a rock at 87 km/h ends the run. Slow down too long and the dragon catches you. Finish or lose to earn locker XP.</p>'+action('Got it',prev,true);
   }else if(name==='settings'){
     title='Settings';
     const toggle=(name,key,value)=>row(name,'<button data-act="'+key+'">'+value+'</button>');
@@ -118,31 +119,45 @@ function back(){
   else if(panel)closePanel();
   else if(phase==='ride')show('pause');
 }
-function press(key,down){
+function press(key,down,source=keys,cancelled=false){
   if(key==='KeyV')player.look=down;
-  if(down)keys.add(key);else keys.delete(key);
+  const wasHeld=holding(key);
+  if(down)source.add(key);else source.delete(key);
   if(key==='Space'){
-    if(down&&!player.air)inputJump=true;
-    if(!down&&inputJump){releaseJump=true;inputJump=false}
+    if(down&&!wasHeld&&!player.air)inputJump=true;
+    if(!down&&!holding(key)&&inputJump){releaseJump=!cancelled;inputJump=false}
   }
 }
+// Keep stable labels and speed bars in place between frames.
+function setLabel(selector,value){
+  const label=$(selector);
+  if(label.textContent!==value)label.textContent=value;
+}
+let litBars=-1;
 function hud(){
   const p=player;
-  $('#speed').textContent=round(p.speed*3.6);
-  $('#points').textContent=number(score());
-  $('#streak').textContent=p.multi>1?'×'+p.multi:'';
-  $('#hits').textContent=p.hits+' / '+gates.length;
-  $('#remaining').textContent=number(max(0,run.length-p.s))+' M TO FINISH';
-  $('#fill').style.width=(p.s/run.length*100)+'%';
-  $('#elapsed').textContent=duration(runTime);
-  $('#bars').childNodes.forEach((v,i)=>v.classList.toggle('on',i<round(p.speed*.61)));
+  setLabel('#speed',String(round(p.speed*3.6)));
+  setLabel('#points',number(score()));
+  setLabel('#streak',p.multi>1?'×'+p.multi:'');
+  setLabel('#hits',p.hits+' / '+gates.length);
+  setLabel('#remaining',number(max(0,run.length-p.s))+' M TO FINISH');
+  $('#fill').style.width=(p.s/run.length*100).toFixed(2)+'%';
+  setLabel('#elapsed',duration(runTime));
+  const bars=min(22,round(p.speed*.61));
+  if(bars!==litBars){
+    $('#bars').childNodes.forEach((v,i)=>v.classList.toggle('on',i<bars));
+    litBars=bars;
+  }
   $('.charge').hidden=!inputJump;
   $('.charge div').style.width=(p.charge*100)+'%';
-  if(coarse.matches){
-    $('.jump').textContent=p.canopy?'Glide':p.air?'Grab':'Jump';
-    $('.jump').disabled=p.canopy;
-    $('.boostKey').disabled=p.canopy;
-    if(!p.air)keys.delete('KeyX');
+  if(touchScreen){
+    const label=p.canopy?'Glide':p.air?'Grab':'Jump';
+    if($('.jump').textContent!==label){
+      $('.jump').textContent=label;
+      $('.jump').disabled=p.canopy;
+      $('.boostKey').disabled=p.canopy;
+      if(!p.air||p.canopy)cancelGrab();
+    }
   }
   let name='',details='',bad=false;
   if(p.canopy){
@@ -156,7 +171,7 @@ function hud(){
     name=notice.name;details=notice.details;bad=!notice.good;
   }
   $('#status').hidden=!name;
-  $('#callout').textContent=name;$('#detail').textContent=details;$('#status').classList.toggle('bad',bad);
+  setLabel('#callout',name);setLabel('#detail',details);$('#status').classList.toggle('bad',bad);
   updateChaseHud();
 }
 function setting(key){
@@ -235,17 +250,68 @@ document.addEventListener('keydown',e=>{
   else press(code,true);
 });
 document.addEventListener('keyup',e=>{if(loaded)press(e.code,false)});
-for(let btn of document.querySelectorAll('.touch button')){
-  let key;
-  btn.onpointerdown=e=>{
-    if(phase!=='ride'||panel)return;
-    btn.setPointerCapture(e.pointerId);btn.classList.add('pressed');
-    key=btn.dataset.key==='Space'&&player.air?'KeyX':btn.dataset.key;
-    press(key,true);
-  };
-  btn.onlostpointercapture=()=>{btn.classList.remove('pressed');press(key,false)};
+// Each thumb owns a separate contact. Moving across the steering pad can
+// change direction without releasing a jump, grab or boost on the other side.
+const pad=$('.touch'),steerPad=$('.steerPad');
+// A second finger doesn't reliably generate a click while steering. Keep
+// the click handler for keyboard activation and use contact for touch.
+$('#deploy').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){
+    e.preventDefault();
+    deploy();
+  }
+});
+function setContact(id,button,cancelled=false){
+  const old=contacts.get(id);
+  if(old?.button===button)return;
+  contacts.delete(id);
+  if(old&&![...contacts.values()].some(c=>c.key===old.key)){
+    old.button.classList.remove('pressed');
+    press(old.key,false,touchKeys,cancelled);
+  }
+  if(!button)return;
+  const code=button.dataset.key;
+  const key=code==='Space'&&player.air?'KeyX':code;
+  contacts.set(id,{key,button});
+  button.classList.add('pressed');
+  press(key,true,touchKeys);
 }
-window.addEventListener('blur',()=>{clearInput();if(phase==='ride'&&!panel)show('pause')});
+function cancelGrab(){
+  for(const [id,c] of contacts)if(c.key==='KeyX')setContact(id,null,true);
+}
+pad.addEventListener('pointerdown',e=>{
+  let button=e.target.closest('button[data-key]');
+  if(e.target===steerPad){
+    const rect=steerPad.getBoundingClientRect();
+    button=steerPad.children[e.clientX<rect.left+rect.width/2?0:1];
+  }
+  if(phase!=='ride'||panel||!button||button.disabled||e.button!==0)return;
+  e.preventDefault();
+  pad.setPointerCapture(e.pointerId);
+  setContact(e.pointerId,button);
+});
+pad.addEventListener('pointermove',e=>{
+  const c=contacts.get(e.pointerId);
+  if(!c||!steerPad.contains(c.button))return;
+  const rect=steerPad.getBoundingClientRect();
+  const dx=e.clientX-rect.left-rect.width/2;
+  if(abs(dx)>3)setContact(e.pointerId,steerPad.children[dx<0?0:1]);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  pad.addEventListener(event,e=>setContact(e.pointerId,null,event!=='pointerup'));
+}
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+// Don't synthesize a tap on a menu that opened under a held thumb
+// (automatic pause, finish or crash). Pointer events handle the pad.
+pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+function interruptRide(){
+  clearInput();
+  if(phase==='ride'&&!panel)show('pause');
+}
+window.addEventListener('blur',interruptRide);
+window.addEventListener('pagehide',interruptRide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptRide()});
+window.addEventListener('orientationchange',clearInput);
 window.addEventListener('resize',()=>{dirty=true});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loading').textContent='Restoring mountain';$('#loading').hidden=false});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());

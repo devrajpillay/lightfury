@@ -93,7 +93,7 @@
 <div id="hud" hidden>
   <button id="pursuit" title="Look back (V)" aria-label="Look back"><svg><use href="#rear"/></svg><span id="gap"></span></button>
   <div id="thruster"><span><svg><use href="#bolt"/></svg><b id="power"></b></span><div><i></i></div></div>
-  <button id="deploy" hidden>Open parachute <kbd>E</kbd></button>
+  <button id="deploy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11a10 9 0 0 1 20 0H2Zm5 0c0-5 2-8 5-9 3 1 5 4 5 9M2 11l9 8m11-8-9 8M7 11l5 8 5-8"/><circle cx="12" cy="20" r="1.5"/></svg>Open chute <kbd>E</kbd></button>
   <div class="score"><div class="label" id="slopeTitle"></div><strong id="points">0</strong> <span id="streak"></span></div>
   <div class="progress"><div class="line"><div id="fill"></div></div><svg><use href="#gate"/></svg><span id="remaining"></span></div>
   <div class="speed"><span id="speed">0</span> KM/H<div id="bars"></div></div>
@@ -102,8 +102,14 @@
   <div class="charge" hidden><div></div></div>
   <div id="hint"></div>
   <div class="touch">
-    <div><button data-key="KeyA" aria-label="Carve left"><svg><use href="#prev"/></svg></button><button data-key="KeyD" aria-label="Carve right"><svg><use href="#next"/></svg></button></div>
-    <div><button data-key="KeyS">Brake</button><button data-key="KeyW">Tuck</button><button class="jump" data-key="Space">Jump</button><button class="boostKey" data-key="KeyB" aria-label="Boost"><svg><use href="#bolt"/></svg></button></div>
+    <div class="steerPad" role="group" aria-label="Steer on snow and in the air">
+      <button data-key="KeyA" aria-label="Steer left"><svg><use href="#prev"/></svg></button>
+      <button data-key="KeyD" aria-label="Steer right"><svg><use href="#next"/></svg></button>
+    </div>
+    <div class="ridePad">
+      <button data-key="KeyS">Brake</button><button data-key="KeyW">Tuck</button>
+      <button class="jump" data-key="Space">Jump</button><button class="boostKey" data-key="KeyB" aria-label="Boost"><svg><use href="#bolt"/></svg></button>
+    </div>
   </div>
 </div>
 <div id="overlay" hidden>

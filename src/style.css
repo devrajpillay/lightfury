@@ -6,6 +6,8 @@
 [hidden],.symbols,#camera,#pauseGame,.playing #options,.playing #fullscreen,.playing .logo{display:none!important}
 html,body,#view,#shade,#overlay,#loading{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden}
 body{background:var(--dark);font:16px Barlow,Arial,sans-serif;color:white;touch-action:none}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@supports(height:100dvh){body,#view,#overlay,#shade,#loading{height:100dvh}}
 button{cursor:pointer;display:flex;align-items:center;justify-content:center;font:inherit;text-transform:uppercase;color:inherit;background:none;border:none;transition:background .16s,color .16s,transform .17s,border-color .17s;padding:0}
 button:focus-visible{outline:3px solid var(--acid);outline-offset:5px}
 button:active{scale:.96}
@@ -102,15 +104,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .block:hover{transform:skewX(-10deg) translateY(-3px)}
   #inside button:hover{color:var(--dark);background:white}
 }
-@media(pointer:coarse){
-  .touch{display:flex;width:100%;justify-content:space-between;padding:0 var(--pad);bottom:calc(4vh + env(safe-area-inset-bottom))}
-  .touch>div{display:flex;gap:9px}
-  .touch button{width:clamp(48px,7.2vw,80px);border-radius:50%;aspect-ratio:1;background:#071a3088;border:1px solid #ffffff95;font-size:clamp(15px,1.6vw,22px)}
-  .touch button.jump,.touch button.pressed{background:var(--acid);color:var(--dark)}
-  #race,.speed{bottom:calc(6vh + 84px + env(safe-area-inset-bottom))}
-  #hint{display:none}
-  .charge{bottom:31%}
-}
 @media(max-width:800px),(max-height:520px){
   .round,.arrows .round{width:36px;font-size:13px}
   nav{gap:7px}
@@ -163,7 +156,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
 }
 @media(max-height:460px){
   footer{bottom:4.5vh}
-  #race,.speed{bottom:calc(5vh + 68px)}
   .route strong,.best strong{font-size:18px}
   .sub,.label{font-size:9px}
   .status{top:21%}
@@ -220,16 +212,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .showcase p{font-size:12px}
   #sky{height:36px;font-size:11px;padding:0 10px}
 }
-@media(pointer:coarse){
-  #hint{display:block;bottom:calc(7vh + 95px);letter-spacing:.08em;font-size:10px;max-width:40vw}
-  #hint:empty{display:none}
-  .touch button.boostKey{background:#60faff;color:#062c46}
-  .touch button.pressed{background:white}.touch button:disabled{opacity:.37}
-  .touch button.boostKey svg{width:1.6em;height:1.6em}
-  #thruster{bottom:calc(6vh + 160px + env(safe-area-inset-bottom));width:112px}
-  #deploy{bottom:calc(6vh + 150px);font-size:18px}
-  #deploy kbd{display:none}
-}
 @media(max-aspect-ratio:4/5){
   #sky{height:33px;font-size:9px;gap:5px;padding:0 8px}
   .logo{width:44px}
@@ -239,12 +221,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .progress{top:calc(var(--edge) + 61px)}
   #hint{font-size:10px;bottom:32%;max-width:72vw;white-space:nowrap}
   .status{top:25%}
-  #deploy{bottom:23vh}
-  .touch button{width:13vw;font-size:3.65vw}
-  .touch>div{gap:1.45vw}
-  .touch{padding:0 4vw}
-  .speed,#race{bottom:calc(6vh + 15vw + env(safe-area-inset-bottom))}
-  #thruster{bottom:calc(6vh + 15vw + 59px + env(safe-area-inset-bottom));font-size:10px}
   .charge{bottom:18vh}
 }
 @media(max-width:739px) and (orientation:portrait),(max-aspect-ratio:7/8){
@@ -271,14 +247,149 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .closet .block{height:10vh}
   .level span{font-size:11px}
   #rack button{max-height:13vh}
-  #thruster{bottom:calc(6vh + 130px);font-size:10px}
   #pursuit{top:calc(var(--edge) + 44px);font-size:10px;padding:6px 10px}
   #hint{display:none}
-  #deploy{bottom:13vh}
 }
 @media(max-width:365px){
   nav{gap:4px}
   .logo{width:37px}
   header .round{width:30px}
   #sky{height:30px;font-size:8px}
+}
+
+/* Touch controls use the visible viewport, including phones in landscape. */
+.touchscreen{
+  --safeTop:env(safe-area-inset-top,0px);
+  --safeBottom:env(safe-area-inset-bottom,0px);
+  --safeSide:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --key:clamp(50px,15.6vw,70px);
+  --gap:clamp(7px,2vw,12px);
+  --base:max(16px,calc(var(--safeBottom) + 8px));
+  --row:clamp(44px,6dvh,52px);
+  --pair:calc(2 * var(--key) + var(--gap));
+  --tools:calc(var(--row) + var(--gap) + var(--key));
+}
+.touchscreen body{
+  --edge:max(3.6dvh,calc(var(--safeTop) + 8px));
+  --pad:max(4vw,calc(var(--safeSide) + 10px));
+  -webkit-user-select:none;-webkit-touch-callout:none;
+}
+.touchscreen footer{bottom:max(3.7dvh,var(--base))}
+.touchscreen .title{left:max(6.5vw,calc(var(--safeSide) + 16px))}
+.touchscreen #overlay{
+  padding:max(9px,var(--safeTop)) max(10px,var(--safeSide)) max(9px,var(--safeBottom));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+.touchscreen #modal{max-height:100%;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.touchscreen #modal .row{gap:14px}
+.touchscreen #modal .row>span:last-child{text-align:right}
+.touchscreen #gear{padding-bottom:var(--base)}
+.touchscreen .round{min-height:40px;min-width:40px}
+.touchscreen .playing{--pad:max(3.8vw,calc(var(--safeSide) + 10px));--thumb:var(--pad)}
+@media(max-aspect-ratio:4/5){
+  .touchscreen .playing{--thumb:calc(var(--pad) + 4vw)}
+}
+.touchscreen .touch{
+  display:flex;left:var(--thumb);right:var(--thumb);bottom:var(--base);
+  align-items:flex-end;justify-content:space-between;pointer-events:none;touch-action:none
+}
+.touchscreen .touch>div{pointer-events:auto;touch-action:none}
+.touch button{
+  touch-action:none;min-width:0;min-height:0;font:clamp(16px,4.3vw,21px) Cond,sans-serif;
+  letter-spacing:.025em;text-shadow:0 1px 4px #0a1d3088;color:white;
+  border:1px solid #ffffff73;background:#0a1932ad;box-shadow:0 3px 12px #07152b22;
+  transition:background 75ms,color 75ms,box-shadow 75ms
+}
+.touch button svg{pointer-events:none}
+.steerPad{
+  display:flex;width:var(--pair);height:var(--key);padding:3px;
+  background:#07172fc2;border:1px solid #ffffff8a;border-radius:99px;
+  box-shadow:0 4px 12px #07152b30;position:relative
+}
+.steerPad:after{
+  content:'';position:absolute;left:50%;top:27%;bottom:27%;width:1px;background:#ffffff55;pointer-events:none
+}
+.steerPad button{width:50%;border:0;box-shadow:none;background:transparent;border-radius:99px 12px 12px 99px}
+.steerPad button+button{border-radius:12px 99px 99px 12px}
+.steerPad button svg{width:26px;height:26px;stroke-width:2.8}
+.ridePad{
+  display:grid;gap:var(--gap);grid-template-columns:repeat(2,var(--key));
+  grid-template-rows:var(--row) var(--key)
+}
+.ridePad button{border-radius:16px}
+.ridePad .jump,.ridePad .boostKey{border-radius:50%;border-color:#ffffffbd;color:#07172b;text-shadow:none;background:var(--acid)}
+.ridePad .boostKey{background:#60faff}
+.boostKey svg{width:1.65em;height:1.65em}
+.touch button.pressed{background:var(--acid);color:#06172d;text-shadow:none;box-shadow:0 0 15px #cdff3655}
+.ridePad button.pressed{background:white;transform:scale(.95)}
+.touch button:disabled{opacity:.48}
+.touchscreen .speed,.touchscreen #race{bottom:calc(var(--base) + var(--tools) + 14px)}
+.touchscreen .speed{font-size:14px;width:8.3em;bottom:calc(var(--base) + var(--key) + 14px)}
+.touchscreen #race{font-size:18px}
+.touchscreen #thruster{bottom:calc(var(--base) + var(--key) + 83px);font-size:11px;width:115px}
+.touchscreen #hint{font-size:11px;letter-spacing:.055em;bottom:calc(var(--base) + var(--tools) + 81px);padding:8px 11px;width:max-content;max-width:94vw}
+.touchscreen .charge{bottom:calc(var(--base) + var(--tools) + 75px);width:112px;height:6px}
+.touchscreen #deploy{
+  right:var(--thumb);left:auto;bottom:calc(var(--base) + var(--key) + var(--gap));
+  width:var(--pair);height:var(--row);transform:none;border-radius:16px;gap:5px;padding:0;font-size:17px;z-index:1;
+  background:#f1fbff;color:#071b34;border:2px solid #24d9f1
+}
+.touchscreen #deploy kbd{display:none}
+.touchscreen #deploy svg{width:18px;height:18px}
+.touchscreen #deploy:not([hidden])~.touch .ridePad button:nth-child(-n+2){visibility:hidden}
+.touchscreen .playing .round{width:42px;height:42px}
+.touchscreen #pursuit{min-height:38px;font-size:11px}
+@media(max-width:600px) and (orientation:portrait){
+  .touchscreen .playing .score{font-size:17px}
+  .touchscreen .progress{top:calc(var(--edge) + 58px);width:78vw}
+  .touchscreen #pursuit{top:calc(var(--edge) + 99px);padding:7px 10px}
+  .touchscreen .status{top:max(26dvh,calc(var(--edge) + 144px))}
+  .touchscreen .title{top:max(15dvh,calc(var(--edge) + 60px))}
+  .touchscreen nav{gap:5px}
+  .touchscreen .arrows{gap:3px}
+}
+@media(max-width:365px){
+  .touchscreen .round{min-width:37px;min-height:37px}
+  .touchscreen .logo{width:32px}
+  .touchscreen nav{gap:3px}
+  .touchscreen #sky{padding:0 6px}
+  .touchscreen .route{margin-left:6px}
+  .touchscreen .route strong{font-size:18px}
+  .touchscreen .sub{font-size:8px}
+  .touchscreen .best strong{font-size:15px}
+  .touchscreen #modal{padding:18px}
+  .touchscreen #modalTitle{font-size:33px}
+  .touchscreen .swatches{gap:8px}
+  .touchscreen #inside .row .swatch{width:22px;height:22px}
+}
+@media(orientation:landscape){
+  .touchscreen{
+    --key:clamp(46px,min(8.5vw,15.4dvh),70px);
+    --gap:clamp(6px,1.1vw,12px);
+    --row:var(--key);--tools:var(--key)
+  }
+  .touchscreen .ridePad{grid-template-columns:repeat(4,var(--key));grid-template-rows:var(--key)}
+  .touchscreen .ridePad button{border-radius:50%;font-size:clamp(15px,4.3dvh,21px)}
+  .touchscreen #deploy{bottom:var(--base);right:calc(var(--pad) + var(--pair) + var(--gap));font-size:16px;gap:3px}
+  .touchscreen #hint{bottom:calc(var(--base) + 15px);max-width:32vw}
+  .touchscreen .charge{bottom:calc(var(--base) + var(--key) + 13px)}
+  .touchscreen #pursuit{top:calc(var(--edge) + 50px);padding:6px 10px}
+  .touchscreen #gear{padding-left:var(--pad)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .touchscreen #hint{display:none}
+  .touchscreen .status{top:19dvh}
+  .touchscreen .status div{font-size:26px}
+  .touchscreen #thruster{bottom:calc(var(--base) + var(--key) + 72px);font-size:10px}
+  .touchscreen .speed{font-size:12px}
+  .touchscreen .playing nav{gap:6px}
+  .touchscreen .progress{width:28vw}
+  .touchscreen .progress span{font-size:10px}
+}
+@media(max-height:670px) and (orientation:portrait){
+  .touchscreen #hint{display:none}
+  .touchscreen .status{top:calc(var(--edge) + 119px);left:var(--pad);transform:none;text-align:left}
+  .touchscreen .status div{font-size:21px}
+  .touchscreen .status span{font-size:9px;letter-spacing:.03em;margin-top:3px}
+  .touchscreen .charge{bottom:calc(var(--base) + var(--tools) + 78px)}
 }

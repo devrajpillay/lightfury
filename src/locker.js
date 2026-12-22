@@ -66,13 +66,13 @@ function recap(){
 }
 function updateChaseHud(){
   const p=player;
-  $('#power').textContent=(coarse.matches?'Boost':'B · Boost')+'  '+round(p.energy)+'%';
-  $('#thruster i').style.width=p.energy+'%';
+  setLabel('#power',(touchScreen?'Boost':'B · Boost')+'  '+round(p.energy)+'%');
+  $('#thruster i').style.width=p.energy.toFixed(1)+'%';
   $('#pursuit').classList.toggle('alert',p.gap<1.43);
-  $('#gap').textContent=(p.look?'Return':(coarse.matches?'':'V · ')+'Dragon')+'  '+p.gap.toFixed(1)+' m';
+  setLabel('#gap',(p.look?'Return':(touchScreen?'':'V · ')+'Dragon')+'  '+p.gap.toFixed(1)+' m');
   $('#deploy').hidden=!(p.cliff?.tall&&p.air&&!p.canopy);
-  $('#shade').style.setProperty('--danger',String(.47*p.danger));
-  $('#shade').style.setProperty('--power',String(.2*p.boost));
+  $('#shade').style.setProperty('--danger',(.47*p.danger).toFixed(3));
+  $('#shade').style.setProperty('--power',(.2*p.boost).toFixed(3));
   const d=drops.find(c=>c.s>p.s&&c.s-p.s<65);
   let hint='';
   if(p.look)hint='Rear view';
@@ -80,6 +80,6 @@ function updateChaseHud(){
   else if(d)hint=(d.tall?'Summit drop':'Cliff jump')+' · '+round(d.s-p.s)+' m';
   else if(p.gap<1.45)hint='Boost to escape';
   else if(runTime<3)hint='Blue strips fire your thrusters';
-  else if(p.s>62&&p.s<91)hint=coarse.matches?'Turn in the air to spin':'Hold A or D in the air to spin';
-  $('#hint').textContent=hint;
+  else if(p.s>62&&p.s<91)hint=touchScreen?'Steer in air · Grab + steer to spin':'Steer in air · Hold X and steer to spin';
+  setLabel('#hint',hint);
 }

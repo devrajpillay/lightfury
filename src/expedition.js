@@ -54,13 +54,7 @@ function boostPhysics(dt){
   p.chute=follow(p.chute,+p.canopy,p.canopy?5:12,dt);
   if(p.air){
     p.speed=min(54*board.speed,p.speed+dt*p.boost*7);
-    if(p.cliff){
-      const centerAhead=route(p.s+26);
-      const drift=clamp((centerAhead-p.x)*.03,-.44,.44);
-      const turn=+holding('KeyD','ArrowRight')-holding('KeyA','ArrowLeft');
-      p.angle=follow(p.angle,drift+(p.canopy?turn*.42:0),2.1,dt);
-      if(p.canopy)p.speed=follow(p.speed,15.6,1.7,dt);
-    }
+    if(p.canopy)p.speed=follow(p.speed,15.6,1.7,dt);
   }
 }
 function crossLip(c){
@@ -69,7 +63,6 @@ function crossLip(c){
   p.jumps++;
   p.air=max(.001,p.air);
   p.takeoffS=c.s;
-  p.angle*=.32;
   p.speed=clamp(p.speed+7,29,c.tall?44:41);
   p.vy=max(p.vy,c.tall?12.4:10.3);
   p.jetTime=1.18;addPower(34);p.charge=0;inputJump=false;
@@ -81,7 +74,10 @@ function deploy(){
   const p=player;
   if(phase!=='ride'||panel||!p.air||!p.cliff?.tall||p.canopy)return;
   p.canopy=true;p.glides++;p.jetTime=0;p.spin=0;
-  p.rotation=round(p.rotation/PI)*PI;
+  // The harness draws the board into line instead of snapping its yaw.
+  const aligned=round(p.rotation/PI)*PI;
+  p.correction+=p.rotation-aligned;
+  p.rotation=aligned;
   p.vy=min(p.vy,1);p.boost=0;
   shout('GLIDING','Steer to the landing');
   fx('chute');

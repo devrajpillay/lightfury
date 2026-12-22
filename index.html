@@ -14,6 +14,8 @@
 [hidden],.symbols,#camera,#pauseGame,.playing #options,.playing #fullscreen,.playing .logo{display:none!important}
 html,body,#view,#shade,#overlay,#loading{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden}
 body{background:var(--dark);font:16px Barlow,Arial,sans-serif;color:white;touch-action:none}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@supports(height:100dvh){body,#view,#overlay,#shade,#loading{height:100dvh}}
 button{cursor:pointer;display:flex;align-items:center;justify-content:center;font:inherit;text-transform:uppercase;color:inherit;background:none;border:none;transition:background .16s,color .16s,transform .17s,border-color .17s;padding:0}
 button:focus-visible{outline:3px solid var(--acid);outline-offset:5px}
 button:active{scale:.96}
@@ -110,15 +112,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .block:hover{transform:skewX(-10deg) translateY(-3px)}
   #inside button:hover{color:var(--dark);background:white}
 }
-@media(pointer:coarse){
-  .touch{display:flex;width:100%;justify-content:space-between;padding:0 var(--pad);bottom:calc(4vh + env(safe-area-inset-bottom))}
-  .touch>div{display:flex;gap:9px}
-  .touch button{width:clamp(48px,7.2vw,80px);border-radius:50%;aspect-ratio:1;background:#071a3088;border:1px solid #ffffff95;font-size:clamp(15px,1.6vw,22px)}
-  .touch button.jump,.touch button.pressed{background:var(--acid);color:var(--dark)}
-  #race,.speed{bottom:calc(6vh + 84px + env(safe-area-inset-bottom))}
-  #hint{display:none}
-  .charge{bottom:31%}
-}
 @media(max-width:800px),(max-height:520px){
   .round,.arrows .round{width:36px;font-size:13px}
   nav{gap:7px}
@@ -171,7 +164,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
 }
 @media(max-height:460px){
   footer{bottom:4.5vh}
-  #race,.speed{bottom:calc(5vh + 68px)}
   .route strong,.best strong{font-size:18px}
   .sub,.label{font-size:9px}
   .status{top:21%}
@@ -228,16 +220,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .showcase p{font-size:12px}
   #sky{height:36px;font-size:11px;padding:0 10px}
 }
-@media(pointer:coarse){
-  #hint{display:block;bottom:calc(7vh + 95px);letter-spacing:.08em;font-size:10px;max-width:40vw}
-  #hint:empty{display:none}
-  .touch button.boostKey{background:#60faff;color:#062c46}
-  .touch button.pressed{background:white}.touch button:disabled{opacity:.37}
-  .touch button.boostKey svg{width:1.6em;height:1.6em}
-  #thruster{bottom:calc(6vh + 160px + env(safe-area-inset-bottom));width:112px}
-  #deploy{bottom:calc(6vh + 150px);font-size:18px}
-  #deploy kbd{display:none}
-}
 @media(max-aspect-ratio:4/5){
   #sky{height:33px;font-size:9px;gap:5px;padding:0 8px}
   .logo{width:44px}
@@ -247,12 +229,6 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .progress{top:calc(var(--edge) + 61px)}
   #hint{font-size:10px;bottom:32%;max-width:72vw;white-space:nowrap}
   .status{top:25%}
-  #deploy{bottom:23vh}
-  .touch button{width:13vw;font-size:3.65vw}
-  .touch>div{gap:1.45vw}
-  .touch{padding:0 4vw}
-  .speed,#race{bottom:calc(6vh + 15vw + env(safe-area-inset-bottom))}
-  #thruster{bottom:calc(6vh + 15vw + 59px + env(safe-area-inset-bottom));font-size:10px}
   .charge{bottom:18vh}
 }
 @media(max-width:739px) and (orientation:portrait),(max-aspect-ratio:7/8){
@@ -279,16 +255,151 @@ kbd{display:inline-block;min-width:24px;border-radius:4px;background:#ffffff17;b
   .closet .block{height:10vh}
   .level span{font-size:11px}
   #rack button{max-height:13vh}
-  #thruster{bottom:calc(6vh + 130px);font-size:10px}
   #pursuit{top:calc(var(--edge) + 44px);font-size:10px;padding:6px 10px}
   #hint{display:none}
-  #deploy{bottom:13vh}
 }
 @media(max-width:365px){
   nav{gap:4px}
   .logo{width:37px}
   header .round{width:30px}
   #sky{height:30px;font-size:8px}
+}
+
+/* Touch controls use the visible viewport, including phones in landscape. */
+.touchscreen{
+  --safeTop:env(safe-area-inset-top,0px);
+  --safeBottom:env(safe-area-inset-bottom,0px);
+  --safeSide:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --key:clamp(50px,15.6vw,70px);
+  --gap:clamp(7px,2vw,12px);
+  --base:max(16px,calc(var(--safeBottom) + 8px));
+  --row:clamp(44px,6dvh,52px);
+  --pair:calc(2 * var(--key) + var(--gap));
+  --tools:calc(var(--row) + var(--gap) + var(--key));
+}
+.touchscreen body{
+  --edge:max(3.6dvh,calc(var(--safeTop) + 8px));
+  --pad:max(4vw,calc(var(--safeSide) + 10px));
+  -webkit-user-select:none;-webkit-touch-callout:none;
+}
+.touchscreen footer{bottom:max(3.7dvh,var(--base))}
+.touchscreen .title{left:max(6.5vw,calc(var(--safeSide) + 16px))}
+.touchscreen #overlay{
+  padding:max(9px,var(--safeTop)) max(10px,var(--safeSide)) max(9px,var(--safeBottom));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+.touchscreen #modal{max-height:100%;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.touchscreen #modal .row{gap:14px}
+.touchscreen #modal .row>span:last-child{text-align:right}
+.touchscreen #gear{padding-bottom:var(--base)}
+.touchscreen .round{min-height:40px;min-width:40px}
+.touchscreen .playing{--pad:max(3.8vw,calc(var(--safeSide) + 10px));--thumb:var(--pad)}
+@media(max-aspect-ratio:4/5){
+  .touchscreen .playing{--thumb:calc(var(--pad) + 4vw)}
+}
+.touchscreen .touch{
+  display:flex;left:var(--thumb);right:var(--thumb);bottom:var(--base);
+  align-items:flex-end;justify-content:space-between;pointer-events:none;touch-action:none
+}
+.touchscreen .touch>div{pointer-events:auto;touch-action:none}
+.touch button{
+  touch-action:none;min-width:0;min-height:0;font:clamp(16px,4.3vw,21px) Cond,sans-serif;
+  letter-spacing:.025em;text-shadow:0 1px 4px #0a1d3088;color:white;
+  border:1px solid #ffffff73;background:#0a1932ad;box-shadow:0 3px 12px #07152b22;
+  transition:background 75ms,color 75ms,box-shadow 75ms
+}
+.touch button svg{pointer-events:none}
+.steerPad{
+  display:flex;width:var(--pair);height:var(--key);padding:3px;
+  background:#07172fc2;border:1px solid #ffffff8a;border-radius:99px;
+  box-shadow:0 4px 12px #07152b30;position:relative
+}
+.steerPad:after{
+  content:'';position:absolute;left:50%;top:27%;bottom:27%;width:1px;background:#ffffff55;pointer-events:none
+}
+.steerPad button{width:50%;border:0;box-shadow:none;background:transparent;border-radius:99px 12px 12px 99px}
+.steerPad button+button{border-radius:12px 99px 99px 12px}
+.steerPad button svg{width:26px;height:26px;stroke-width:2.8}
+.ridePad{
+  display:grid;gap:var(--gap);grid-template-columns:repeat(2,var(--key));
+  grid-template-rows:var(--row) var(--key)
+}
+.ridePad button{border-radius:16px}
+.ridePad .jump,.ridePad .boostKey{border-radius:50%;border-color:#ffffffbd;color:#07172b;text-shadow:none;background:var(--acid)}
+.ridePad .boostKey{background:#60faff}
+.boostKey svg{width:1.65em;height:1.65em}
+.touch button.pressed{background:var(--acid);color:#06172d;text-shadow:none;box-shadow:0 0 15px #cdff3655}
+.ridePad button.pressed{background:white;transform:scale(.95)}
+.touch button:disabled{opacity:.48}
+.touchscreen .speed,.touchscreen #race{bottom:calc(var(--base) + var(--tools) + 14px)}
+.touchscreen .speed{font-size:14px;width:8.3em;bottom:calc(var(--base) + var(--key) + 14px)}
+.touchscreen #race{font-size:18px}
+.touchscreen #thruster{bottom:calc(var(--base) + var(--key) + 83px);font-size:11px;width:115px}
+.touchscreen #hint{font-size:11px;letter-spacing:.055em;bottom:calc(var(--base) + var(--tools) + 81px);padding:8px 11px;width:max-content;max-width:94vw}
+.touchscreen .charge{bottom:calc(var(--base) + var(--tools) + 75px);width:112px;height:6px}
+.touchscreen #deploy{
+  right:var(--thumb);left:auto;bottom:calc(var(--base) + var(--key) + var(--gap));
+  width:var(--pair);height:var(--row);transform:none;border-radius:16px;gap:5px;padding:0;font-size:17px;z-index:1;
+  background:#f1fbff;color:#071b34;border:2px solid #24d9f1
+}
+.touchscreen #deploy kbd{display:none}
+.touchscreen #deploy svg{width:18px;height:18px}
+.touchscreen #deploy:not([hidden])~.touch .ridePad button:nth-child(-n+2){visibility:hidden}
+.touchscreen .playing .round{width:42px;height:42px}
+.touchscreen #pursuit{min-height:38px;font-size:11px}
+@media(max-width:600px) and (orientation:portrait){
+  .touchscreen .playing .score{font-size:17px}
+  .touchscreen .progress{top:calc(var(--edge) + 58px);width:78vw}
+  .touchscreen #pursuit{top:calc(var(--edge) + 99px);padding:7px 10px}
+  .touchscreen .status{top:max(26dvh,calc(var(--edge) + 144px))}
+  .touchscreen .title{top:max(15dvh,calc(var(--edge) + 60px))}
+  .touchscreen nav{gap:5px}
+  .touchscreen .arrows{gap:3px}
+}
+@media(max-width:365px){
+  .touchscreen .round{min-width:37px;min-height:37px}
+  .touchscreen .logo{width:32px}
+  .touchscreen nav{gap:3px}
+  .touchscreen #sky{padding:0 6px}
+  .touchscreen .route{margin-left:6px}
+  .touchscreen .route strong{font-size:18px}
+  .touchscreen .sub{font-size:8px}
+  .touchscreen .best strong{font-size:15px}
+  .touchscreen #modal{padding:18px}
+  .touchscreen #modalTitle{font-size:33px}
+  .touchscreen .swatches{gap:8px}
+  .touchscreen #inside .row .swatch{width:22px;height:22px}
+}
+@media(orientation:landscape){
+  .touchscreen{
+    --key:clamp(46px,min(8.5vw,15.4dvh),70px);
+    --gap:clamp(6px,1.1vw,12px);
+    --row:var(--key);--tools:var(--key)
+  }
+  .touchscreen .ridePad{grid-template-columns:repeat(4,var(--key));grid-template-rows:var(--key)}
+  .touchscreen .ridePad button{border-radius:50%;font-size:clamp(15px,4.3dvh,21px)}
+  .touchscreen #deploy{bottom:var(--base);right:calc(var(--pad) + var(--pair) + var(--gap));font-size:16px;gap:3px}
+  .touchscreen #hint{bottom:calc(var(--base) + 15px);max-width:32vw}
+  .touchscreen .charge{bottom:calc(var(--base) + var(--key) + 13px)}
+  .touchscreen #pursuit{top:calc(var(--edge) + 50px);padding:6px 10px}
+  .touchscreen #gear{padding-left:var(--pad)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .touchscreen #hint{display:none}
+  .touchscreen .status{top:19dvh}
+  .touchscreen .status div{font-size:26px}
+  .touchscreen #thruster{bottom:calc(var(--base) + var(--key) + 72px);font-size:10px}
+  .touchscreen .speed{font-size:12px}
+  .touchscreen .playing nav{gap:6px}
+  .touchscreen .progress{width:28vw}
+  .touchscreen .progress span{font-size:10px}
+}
+@media(max-height:670px) and (orientation:portrait){
+  .touchscreen #hint{display:none}
+  .touchscreen .status{top:calc(var(--edge) + 119px);left:var(--pad);transform:none;text-align:left}
+  .touchscreen .status div{font-size:21px}
+  .touchscreen .status span{font-size:9px;letter-spacing:.03em;margin-top:3px}
+  .touchscreen .charge{bottom:calc(var(--base) + var(--tools) + 78px)}
 }
 </style>
 <!-- Embedded typeface licenses
@@ -661,7 +772,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="hud" hidden>
   <button id="pursuit" title="Look back (V)" aria-label="Look back"><svg><use href="#rear"/></svg><span id="gap"></span></button>
   <div id="thruster"><span><svg><use href="#bolt"/></svg><b id="power"></b></span><div><i></i></div></div>
-  <button id="deploy" hidden>Open parachute <kbd>E</kbd></button>
+  <button id="deploy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11a10 9 0 0 1 20 0H2Zm5 0c0-5 2-8 5-9 3 1 5 4 5 9M2 11l9 8m11-8-9 8M7 11l5 8 5-8"/><circle cx="12" cy="20" r="1.5"/></svg>Open chute <kbd>E</kbd></button>
   <div class="score"><div class="label" id="slopeTitle"></div><strong id="points">0</strong> <span id="streak"></span></div>
   <div class="progress"><div class="line"><div id="fill"></div></div><svg><use href="#gate"/></svg><span id="remaining"></span></div>
   <div class="speed"><span id="speed">0</span> KM/H<div id="bars"></div></div>
@@ -670,8 +781,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="charge" hidden><div></div></div>
   <div id="hint"></div>
   <div class="touch">
-    <div><button data-key="KeyA" aria-label="Carve left"><svg><use href="#prev"/></svg></button><button data-key="KeyD" aria-label="Carve right"><svg><use href="#next"/></svg></button></div>
-    <div><button data-key="KeyS">Brake</button><button data-key="KeyW">Tuck</button><button class="jump" data-key="Space">Jump</button><button class="boostKey" data-key="KeyB" aria-label="Boost"><svg><use href="#bolt"/></svg></button></div>
+    <div class="steerPad" role="group" aria-label="Steer on snow and in the air">
+      <button data-key="KeyA" aria-label="Steer left"><svg><use href="#prev"/></svg></button>
+      <button data-key="KeyD" aria-label="Steer right"><svg><use href="#next"/></svg></button>
+    </div>
+    <div class="ridePad">
+      <button data-key="KeyS">Brake</button><button data-key="KeyW">Tuck</button>
+      <button class="jump" data-key="Space">Jump</button><button class="boostKey" data-key="KeyB" aria-label="Boost"><svg><use href="#bolt"/></svg></button>
+    </div>
   </div>
 </div>
 <div id="overlay" hidden>
@@ -984,6 +1101,8 @@ void main(){
 }`;
 
 const canvas=$('#view');
+const touchScreen=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches;
+document.documentElement.classList.toggle('touchscreen',touchScreen);
 function softwareGL(){
   const probe=document.createElement('canvas').getContext('webgl2');
   const ext=probe?.getExtension('WEBGL_debug_renderer_info');
@@ -1018,6 +1137,15 @@ const sky=program(skyVS,skyFS),solid=program(solidVS,solidFS),
  powder=program(powderVS,powderFS);
 const simple=program(solidVS,solidFS.replace('#version 300 es','#version 300 es\n#define FAST'));
 function texture(slot,src,tile=false){
+  // Some mobile GPUs cannot upload the full 5120 px panorama. Scale the
+  // encoded landscape channels together and leave room for the framebuffer.
+  const limit=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),touchScreen?3072:Infinity);
+  if(max(src.width,src.height)>limit){
+    const c=document.createElement('canvas'),k=limit/max(src.width,src.height);
+    c.width=round(src.width*k);c.height=round(src.height*k);
+    c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    src=c;
+  }
   gl.activeTexture(gl.TEXTURE0+slot);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
@@ -1047,7 +1175,7 @@ function noiseTexture(){
   }
   texture(2,tex,true);
 }
-const shadowBuffer=gl.createFramebuffer(),res=1536;
+const shadowBuffer=gl.createFramebuffer(),res=touchScreen?1024:1536;
 function makeShadow(){
   gl.activeTexture(gl.TEXTURE3);
   const map=gl.createTexture();
@@ -1109,7 +1237,7 @@ function bind(prog){
 }
 function drawFrame(){
   const supersample=software&&phase==='home'?1.18:1;
-  const ratio=min(max(devicePixelRatio||1,supersample),coarse.matches&&phase==='ride'?1.4:1.65,1820/max(innerWidth,innerHeight))*scale;
+  const ratio=min(max(devicePixelRatio||1,supersample),touchScreen&&phase==='ride'?1.4:1.65,1820/max(innerWidth,innerHeight))*scale;
   let w=round(innerWidth*ratio),h=round(innerHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   loadChunks();
@@ -1479,13 +1607,7 @@ function boostPhysics(dt){
   p.chute=follow(p.chute,+p.canopy,p.canopy?5:12,dt);
   if(p.air){
     p.speed=min(54*board.speed,p.speed+dt*p.boost*7);
-    if(p.cliff){
-      const centerAhead=route(p.s+26);
-      const drift=clamp((centerAhead-p.x)*.03,-.44,.44);
-      const turn=+holding('KeyD','ArrowRight')-holding('KeyA','ArrowLeft');
-      p.angle=follow(p.angle,drift+(p.canopy?turn*.42:0),2.1,dt);
-      if(p.canopy)p.speed=follow(p.speed,15.6,1.7,dt);
-    }
+    if(p.canopy)p.speed=follow(p.speed,15.6,1.7,dt);
   }
 }
 function crossLip(c){
@@ -1494,7 +1616,6 @@ function crossLip(c){
   p.jumps++;
   p.air=max(.001,p.air);
   p.takeoffS=c.s;
-  p.angle*=.32;
   p.speed=clamp(p.speed+7,29,c.tall?44:41);
   p.vy=max(p.vy,c.tall?12.4:10.3);
   p.jetTime=1.18;addPower(34);p.charge=0;inputJump=false;
@@ -1506,7 +1627,10 @@ function deploy(){
   const p=player;
   if(phase!=='ride'||panel||!p.air||!p.cliff?.tall||p.canopy)return;
   p.canopy=true;p.glides++;p.jetTime=0;p.spin=0;
-  p.rotation=round(p.rotation/PI)*PI;
+  // The harness draws the board into line instead of snapping its yaw.
+  const aligned=round(p.rotation/PI)*PI;
+  p.correction+=p.rotation-aligned;
+  p.rotation=aligned;
   p.vy=min(p.vy,1);p.boost=0;
   shout('GLIDING','Steer to the landing');
   fx('chute');
@@ -2212,7 +2336,8 @@ function mixSound(){
 let settings={suit:0,board:0,hero:0,sky:'Local',motion:true,cam:false,sound:true,music:true,quality:'Auto'};
 let career=0,lightMode=1,gearPreview=null;
 let bests=[0,0,0],player,clock=0,phase='home',panel='',loaded=false,runTime=0;
-let keys=new Set(),inputJump=false,releaseJump=false,notice=null;
+const keys=new Set(),touchKeys=new Set();
+let inputJump=false,releaseJump=false,notice=null;
 try{
   const data=JSON.parse(localStorage.getItem('whiteout-v1'));
   if(data){career=max(0,+data.career||0);Object.assign(settings,data.settings);bests=data.bests||bests}
@@ -2221,13 +2346,13 @@ function save(){
   try{localStorage.setItem('whiteout-v1',JSON.stringify({settings,bests,career}))}catch{}
 }
 function reset(){
-  keys.clear();tracks=[];powderBits=[];lastPrint=null;notice=null;runTime=0;
+  keys.clear();touchKeys.clear();tracks=[];powderBits=[];lastPrint=null;notice=null;runTime=0;
   inputJump=false;releaseJump=false;
   player={...freshRide(),launch:0,air:0,lean:0,stun:0,angle:0,brake:0,rotation:0,x:0,y:hill(0,0),s:0,grab:0,tuck:0,charge:0,compress:0,speed:0,
     camYaw:0,camY:hill(0,0),vy:0,score:0,hits:0,multi:1,spin:0,grabTime:0,invulnerable:0,maxSpeed:0,bigAir:0,bestSpin:0,stance:0,correction:0,flightPose:0};
   for(let g of gates)g.hit=false;
 }
-const holding=(...names)=>names.some(key=>keys.has(key));
+const holding=(...names)=>names.some(key=>keys.has(key)||touchKeys.has(key));
 const score=()=>round(player.score+player.s*.5);
 function shout(name,details,good=true){
   notice={name,details,good,time:runTime};
@@ -2272,6 +2397,25 @@ function touchDown(impact){
   shout(glide?'SOFT LANDING':cliff&&!degrees?'CLIFF CLEARED':trick,'+'+number(points)+' PTS'+(p.multi>1?'   ×'+p.multi:''));
   fx('land');
 }
+// Steer relative to the downhill line. Keep the heading continuous at
+// takeoff, including when an automatic launch happens mid-carve.
+function steerAir(p,turn,dt){
+  const center=route(p.s),offset=p.x-center;
+  const span=clamp(p.speed*.23,3,12);
+  const bend=Math.atan((route(p.s+span)-center)/span);
+  const width=mix(9.5,run.width-1.6,smooth((p.s-30)/14));
+  const side=Math.sign(offset);
+  // At jet speed, leave room to ease into a turn before the trail edge.
+  const outward=max(0,side*(p.angle-bend));
+  const margin=clamp(2.8+p.speed*outward*.21,2.8,width*.72);
+  const edge=smooth(1-(width-abs(offset))/margin);
+  const authority=p.canopy?.54:clamp(12/max(1,p.speed),.26,.49);
+  let steering=turn*authority;
+  if(side*steering>0)steering*=1-edge;
+  const goal=clamp(bend+steering-side*edge*.23,-1.05,1.05);
+  const response=p.canopy?4.6:turn?6.9:4.8;
+  p.angle=follow(p.angle,goal,response+edge*3,dt);
+}
 // Fixed step integration. Integrate gravity along the board on snow and in
 // world space in flight. Sample ahead of a lip to pick up its launch angle.
 function physics(dt){
@@ -2287,13 +2431,17 @@ function physics(dt){
   p.compress=follow(p.compress,0,7.6,dt);
   p.tuck=follow(p.tuck,+fast*(p.air?0:1),7,dt);
   p.brake=follow(p.brake,+(stop&&!p.air),9,dt);
-  p.lean=follow(p.lean,p.air&&!p.canopy?0:turn*(1-p.stun),7.4,dt);
-  p.grab=follow(p.grab,+(holding('KeyX','ShiftLeft','ShiftRight')&&p.air>0&&!p.canopy),10,dt);
+  const grabbing=holding('KeyX','ShiftLeft','ShiftRight')&&p.air>0&&!p.canopy;
+  p.lean=follow(p.lean,turn*(1-p.stun)*(p.air&&!p.canopy?.58:1),7.4,dt);
+  p.grab=follow(p.grab,+grabbing,10,dt);
   if(p.air){
+    steerAir(p,turn,dt);
     p.air+=dt;
     if(p.grab>.55)p.grabTime+=dt;
-    let target=p.canopy?0:turn?turn*6.72:clamp((round(p.rotation/PI)*PI-p.rotation)*11,-6,6);
-    p.spin=follow(p.spin,target,turn?9:19,dt);
+    // Tricks rotate the rider around the flight path, never the camera.
+    const spin=grabbing?turn:0;
+    const target=spin?spin*6.72:clamp((round(p.rotation/PI)*PI-p.rotation)*11,-6,6);
+    p.spin=follow(p.spin,target,spin?9:19,dt);
     p.rotation+=p.spin*dt;
   }else{
     const center=route(p.s);
@@ -2330,7 +2478,7 @@ function physics(dt){
   const diff=p.x-route(p.s),bound=mix(9.5,run.width-1.6,smooth((p.s-30)/14));
   if(abs(diff)>bound){
     p.x=route(p.s)+Math.sign(diff)*bound;
-    p.angle=-Math.sign(diff)*.31;
+    if(!p.air)p.angle=-Math.sign(diff)*.31;
     if(!p.air&&p.speed>12&&p.invulnerable<=0)crash();
   }
   const ground=hill(p.x,p.s);
@@ -2359,7 +2507,7 @@ function physics(dt){
       fx('gate');
     }else p.multi=1;
   }
-  p.camYaw=follow(p.camYaw,p.angle*.69,4.7,dt);
+  p.camYaw=follow(p.camYaw,p.angle*(p.air?.56:.69),4.7,dt);
   // Filter local roughness but follow the overall descent without camera lag.
   const ref=baseHeight(p.x,p.s);
   let lift=max(0,p.y-ref);
@@ -2414,7 +2562,7 @@ async function start(){
   requestAnimationFrame(frame);
 }
 
-const coarse=matchMedia('(pointer:coarse)');
+const contacts=new Map();
 function titleTexture(){
   const c=document.createElement('canvas'),ctx=c.getContext('2d'),rand=random(273);
   c.width=920;c.height=460;
@@ -2452,7 +2600,7 @@ function changeRun(by){
 }
 function clearInput(){
   if(player)player.look=false;
-  keys.clear();inputJump=releaseJump=false;
+  contacts.clear();touchKeys.clear();keys.clear();inputJump=releaseJump=false;
   document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
 }
 function closePanel(){
@@ -2491,12 +2639,13 @@ function show(name){
     title='Controls';
     const cap=(...keys)=>keys.map(k=>'<kbd>'+k+'</kbd>').join(' ');
     text='<p>Outrun Rimehorn. Green gates refill boost and raise your multiplier. Blue strips fire the jets. Cliff launches are automatic.</p>';
-    text+=coarse.matches?row('Carve / spin','Left or right arrow')+row('Charge a jump','Hold, then release Jump')+row('Grab in the air','Hold Grab')+row('Gain speed / slow down','Tuck / Brake')+row('Boost / look back','Bolt / Dragon')+row('High drops','Tap Open parachute'):
-      row('Carve / air spin',cap('A','D')+' or '+cap('←','→'))+
+    text+=touchScreen?row('Steer on snow or in air','Hold or slide across arrows')+row('Charge a jump','Hold, then release Jump')+row('Grab in the air','Hold Grab')+row('Air spin','Grab + steer')+row('Gain speed / slow down','Tuck / Brake')+row('Boost / look back','Bolt / Dragon')+row('High drops','Tap Open chute'):
+      row('Steer on snow or in air',cap('A','D')+' or '+cap('←','→'))+
       row('Tuck / brake',cap('W','S')+' or '+cap('↑','↓'))+
       row('Hold and release to jump',cap('Space'))+row('Grab in the air',cap('X')+' or '+cap('Shift'))+
+      row('Air spin','Grab + steer')+
       row('Boost / parachute / look back',cap('B','E','V'))+row('Camera / restart / pause',cap('C','R','Esc'));
-    text+='<p>Release turns to line up landings. Hitting a tree at 72 km/h or a rock at 87 km/h ends the run. Slow down too long and the dragon catches you. Finish or lose to earn locker XP.</p>'+action('Got it',prev,true);
+    text+='<p>Release Grab to line up your landing. Hitting a tree at 72 km/h or a rock at 87 km/h ends the run. Slow down too long and the dragon catches you. Finish or lose to earn locker XP.</p>'+action('Got it',prev,true);
   }else if(name==='settings'){
     title='Settings';
     const toggle=(name,key,value)=>row(name,'<button data-act="'+key+'">'+value+'</button>');
@@ -2534,31 +2683,45 @@ function back(){
   else if(panel)closePanel();
   else if(phase==='ride')show('pause');
 }
-function press(key,down){
+function press(key,down,source=keys,cancelled=false){
   if(key==='KeyV')player.look=down;
-  if(down)keys.add(key);else keys.delete(key);
+  const wasHeld=holding(key);
+  if(down)source.add(key);else source.delete(key);
   if(key==='Space'){
-    if(down&&!player.air)inputJump=true;
-    if(!down&&inputJump){releaseJump=true;inputJump=false}
+    if(down&&!wasHeld&&!player.air)inputJump=true;
+    if(!down&&!holding(key)&&inputJump){releaseJump=!cancelled;inputJump=false}
   }
 }
+// Keep stable labels and speed bars in place between frames.
+function setLabel(selector,value){
+  const label=$(selector);
+  if(label.textContent!==value)label.textContent=value;
+}
+let litBars=-1;
 function hud(){
   const p=player;
-  $('#speed').textContent=round(p.speed*3.6);
-  $('#points').textContent=number(score());
-  $('#streak').textContent=p.multi>1?'×'+p.multi:'';
-  $('#hits').textContent=p.hits+' / '+gates.length;
-  $('#remaining').textContent=number(max(0,run.length-p.s))+' M TO FINISH';
-  $('#fill').style.width=(p.s/run.length*100)+'%';
-  $('#elapsed').textContent=duration(runTime);
-  $('#bars').childNodes.forEach((v,i)=>v.classList.toggle('on',i<round(p.speed*.61)));
+  setLabel('#speed',String(round(p.speed*3.6)));
+  setLabel('#points',number(score()));
+  setLabel('#streak',p.multi>1?'×'+p.multi:'');
+  setLabel('#hits',p.hits+' / '+gates.length);
+  setLabel('#remaining',number(max(0,run.length-p.s))+' M TO FINISH');
+  $('#fill').style.width=(p.s/run.length*100).toFixed(2)+'%';
+  setLabel('#elapsed',duration(runTime));
+  const bars=min(22,round(p.speed*.61));
+  if(bars!==litBars){
+    $('#bars').childNodes.forEach((v,i)=>v.classList.toggle('on',i<bars));
+    litBars=bars;
+  }
   $('.charge').hidden=!inputJump;
   $('.charge div').style.width=(p.charge*100)+'%';
-  if(coarse.matches){
-    $('.jump').textContent=p.canopy?'Glide':p.air?'Grab':'Jump';
-    $('.jump').disabled=p.canopy;
-    $('.boostKey').disabled=p.canopy;
-    if(!p.air)keys.delete('KeyX');
+  if(touchScreen){
+    const label=p.canopy?'Glide':p.air?'Grab':'Jump';
+    if($('.jump').textContent!==label){
+      $('.jump').textContent=label;
+      $('.jump').disabled=p.canopy;
+      $('.boostKey').disabled=p.canopy;
+      if(!p.air||p.canopy)cancelGrab();
+    }
   }
   let name='',details='',bad=false;
   if(p.canopy){
@@ -2572,7 +2735,7 @@ function hud(){
     name=notice.name;details=notice.details;bad=!notice.good;
   }
   $('#status').hidden=!name;
-  $('#callout').textContent=name;$('#detail').textContent=details;$('#status').classList.toggle('bad',bad);
+  setLabel('#callout',name);setLabel('#detail',details);$('#status').classList.toggle('bad',bad);
   updateChaseHud();
 }
 function setting(key){
@@ -2651,17 +2814,68 @@ document.addEventListener('keydown',e=>{
   else press(code,true);
 });
 document.addEventListener('keyup',e=>{if(loaded)press(e.code,false)});
-for(let btn of document.querySelectorAll('.touch button')){
-  let key;
-  btn.onpointerdown=e=>{
-    if(phase!=='ride'||panel)return;
-    btn.setPointerCapture(e.pointerId);btn.classList.add('pressed');
-    key=btn.dataset.key==='Space'&&player.air?'KeyX':btn.dataset.key;
-    press(key,true);
-  };
-  btn.onlostpointercapture=()=>{btn.classList.remove('pressed');press(key,false)};
+// Each thumb owns a separate contact. Moving across the steering pad can
+// change direction without releasing a jump, grab or boost on the other side.
+const pad=$('.touch'),steerPad=$('.steerPad');
+// A second finger doesn't reliably generate a click while steering. Keep
+// the click handler for keyboard activation and use contact for touch.
+$('#deploy').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){
+    e.preventDefault();
+    deploy();
+  }
+});
+function setContact(id,button,cancelled=false){
+  const old=contacts.get(id);
+  if(old?.button===button)return;
+  contacts.delete(id);
+  if(old&&![...contacts.values()].some(c=>c.key===old.key)){
+    old.button.classList.remove('pressed');
+    press(old.key,false,touchKeys,cancelled);
+  }
+  if(!button)return;
+  const code=button.dataset.key;
+  const key=code==='Space'&&player.air?'KeyX':code;
+  contacts.set(id,{key,button});
+  button.classList.add('pressed');
+  press(key,true,touchKeys);
 }
-window.addEventListener('blur',()=>{clearInput();if(phase==='ride'&&!panel)show('pause')});
+function cancelGrab(){
+  for(const [id,c] of contacts)if(c.key==='KeyX')setContact(id,null,true);
+}
+pad.addEventListener('pointerdown',e=>{
+  let button=e.target.closest('button[data-key]');
+  if(e.target===steerPad){
+    const rect=steerPad.getBoundingClientRect();
+    button=steerPad.children[e.clientX<rect.left+rect.width/2?0:1];
+  }
+  if(phase!=='ride'||panel||!button||button.disabled||e.button!==0)return;
+  e.preventDefault();
+  pad.setPointerCapture(e.pointerId);
+  setContact(e.pointerId,button);
+});
+pad.addEventListener('pointermove',e=>{
+  const c=contacts.get(e.pointerId);
+  if(!c||!steerPad.contains(c.button))return;
+  const rect=steerPad.getBoundingClientRect();
+  const dx=e.clientX-rect.left-rect.width/2;
+  if(abs(dx)>3)setContact(e.pointerId,steerPad.children[dx<0?0:1]);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  pad.addEventListener(event,e=>setContact(e.pointerId,null,event!=='pointerup'));
+}
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+// Don't synthesize a tap on a menu that opened under a held thumb
+// (automatic pause, finish or crash). Pointer events handle the pad.
+pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+function interruptRide(){
+  clearInput();
+  if(phase==='ride'&&!panel)show('pause');
+}
+window.addEventListener('blur',interruptRide);
+window.addEventListener('pagehide',interruptRide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptRide()});
+window.addEventListener('orientationchange',clearInput);
 window.addEventListener('resize',()=>{dirty=true});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loading').textContent='Restoring mountain';$('#loading').hidden=false});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
@@ -2739,13 +2953,13 @@ function recap(){
 }
 function updateChaseHud(){
   const p=player;
-  $('#power').textContent=(coarse.matches?'Boost':'B · Boost')+'  '+round(p.energy)+'%';
-  $('#thruster i').style.width=p.energy+'%';
+  setLabel('#power',(touchScreen?'Boost':'B · Boost')+'  '+round(p.energy)+'%');
+  $('#thruster i').style.width=p.energy.toFixed(1)+'%';
   $('#pursuit').classList.toggle('alert',p.gap<1.43);
-  $('#gap').textContent=(p.look?'Return':(coarse.matches?'':'V · ')+'Dragon')+'  '+p.gap.toFixed(1)+' m';
+  setLabel('#gap',(p.look?'Return':(touchScreen?'':'V · ')+'Dragon')+'  '+p.gap.toFixed(1)+' m');
   $('#deploy').hidden=!(p.cliff?.tall&&p.air&&!p.canopy);
-  $('#shade').style.setProperty('--danger',String(.47*p.danger));
-  $('#shade').style.setProperty('--power',String(.2*p.boost));
+  $('#shade').style.setProperty('--danger',(.47*p.danger).toFixed(3));
+  $('#shade').style.setProperty('--power',(.2*p.boost).toFixed(3));
   const d=drops.find(c=>c.s>p.s&&c.s-p.s<65);
   let hint='';
   if(p.look)hint='Rear view';
@@ -2753,8 +2967,8 @@ function updateChaseHud(){
   else if(d)hint=(d.tall?'Summit drop':'Cliff jump')+' · '+round(d.s-p.s)+' m';
   else if(p.gap<1.45)hint='Boost to escape';
   else if(runTime<3)hint='Blue strips fire your thrusters';
-  else if(p.s>62&&p.s<91)hint=coarse.matches?'Turn in the air to spin':'Hold A or D in the air to spin';
-  $('#hint').textContent=hint;
+  else if(p.s>62&&p.s<91)hint=touchScreen?'Steer in air · Grab + steer to spin':'Steer in air · Hold X and steer to spin';
+  setLabel('#hint',hint);
 }
 
 </script>

@@ -1,4 +1,6 @@
 const canvas=$('#view');
+const touchScreen=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches;
+document.documentElement.classList.toggle('touchscreen',touchScreen);
 function softwareGL(){
   const probe=document.createElement('canvas').getContext('webgl2');
   const ext=probe?.getExtension('WEBGL_debug_renderer_info');
@@ -33,6 +35,15 @@ const sky=program(skyVS,skyFS),solid=program(solidVS,solidFS),
  powder=program(powderVS,powderFS);
 const simple=program(solidVS,solidFS.replace('#version 300 es','#version 300 es\n#define FAST'));
 function texture(slot,src,tile=false){
+  // Some mobile GPUs cannot upload the full 5120 px panorama. Scale the
+  // encoded landscape channels together and leave room for the framebuffer.
+  const limit=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),touchScreen?3072:Infinity);
+  if(max(src.width,src.height)>limit){
+    const c=document.createElement('canvas'),k=limit/max(src.width,src.height);
+    c.width=round(src.width*k);c.height=round(src.height*k);
+    c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    src=c;
+  }
   gl.activeTexture(gl.TEXTURE0+slot);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
@@ -62,7 +73,7 @@ function noiseTexture(){
   }
   texture(2,tex,true);
 }
-const shadowBuffer=gl.createFramebuffer(),res=1536;
+const shadowBuffer=gl.createFramebuffer(),res=touchScreen?1024:1536;
 function makeShadow(){
   gl.activeTexture(gl.TEXTURE3);
   const map=gl.createTexture();
@@ -124,7 +135,7 @@ function bind(prog){
 }
 function drawFrame(){
   const supersample=software&&phase==='home'?1.18:1;
-  const ratio=min(max(devicePixelRatio||1,supersample),coarse.matches&&phase==='ride'?1.4:1.65,1820/max(innerWidth,innerHeight))*scale;
+  const ratio=min(max(devicePixelRatio||1,supersample),touchScreen&&phase==='ride'?1.4:1.65,1820/max(innerWidth,innerHeight))*scale;
   let w=round(innerWidth*ratio),h=round(innerHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   loadChunks();

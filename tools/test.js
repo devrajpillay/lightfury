@@ -44,6 +44,42 @@ function tests(){
     throw Error('Failed to reach finish');
   }
   for(let i=0;i<runs.length;i++)complete(i);
+  // Reverse direction mid-jump with either input source. The board and
+  // camera should bank continuously, with no accidental trick rotation.
+  for(const side of [-1,1]){
+    const p=begin(),source=side<0?keys:touchKeys;
+    p.speed=15;p.charge=1;releaseJump=true;tick();
+    for(const direction of [side,-side]){
+      source.clear();source.add(direction<0?'KeyA':'KeyD');
+      const start=p.x;
+      for(let i=0;i<42;i++){
+        const angle=p.angle,cam=p.camYaw;
+        tick();
+        assert(p.air>0&&abs(p.angle-angle)<.06&&abs(p.camYaw-cam)<.025);
+        assert.equal(p.rotation,0);
+      }
+      assert(direction*p.angle>.3&&direction*(p.x-start)>.45);
+    }
+    source.clear();
+    for(let i=0;i<170&&p.air;i++)tick();
+    assert(!p.air&&!p.stun&&!p.bestSpin);
+  }
+  function fly(tall,chute,direction){
+    const p=begin(),lip=drops.find(d=>d.tall===tall);
+    p.s=lip.s-.1;p.x=route(p.s);p.y=p.camY=hill(p.x,p.s);p.speed=29;
+    for(let i=0;i<30;i++)tick();
+    assert.equal(p.cliff,lip);
+    if(chute)deploy();
+    if(direction)touchKeys.add(direction<0?'KeyA':'KeyD');
+    for(let i=0;i<60;i++)tick();
+    assert(p.air>0&&p.canopy===chute&&!p.rotation);
+    return p.x-route(p.s);
+  }
+  for(const [tall,chute] of [[false,false],[true,false],[true,true]]){
+    const line=fly(tall,chute,0);
+    assert(fly(tall,chute,-1)<line-2&&fly(tall,chute,1)>line+2);
+  }
+  console.log('Smooth air reversals, cliff steering and parachute control passed');
   let p=begin();
   p.speed=12;inputJump=true;
   for(let i=0;i<86;i++)tick();

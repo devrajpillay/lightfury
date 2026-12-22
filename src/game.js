@@ -1,7 +1,8 @@
 let settings={suit:0,board:0,hero:0,sky:'Local',motion:true,cam:false,sound:true,music:true,quality:'Auto'};
 let career=0,lightMode=1,gearPreview=null;
 let bests=[0,0,0],player,clock=0,phase='home',panel='',loaded=false,runTime=0;
-let keys=new Set(),inputJump=false,releaseJump=false,notice=null;
+const keys=new Set(),touchKeys=new Set();
+let inputJump=false,releaseJump=false,notice=null;
 try{
   const data=JSON.parse(localStorage.getItem('whiteout-v1'));
   if(data){career=max(0,+data.career||0);Object.assign(settings,data.settings);bests=data.bests||bests}
@@ -10,13 +11,13 @@ function save(){
   try{localStorage.setItem('whiteout-v1',JSON.stringify({settings,bests,career}))}catch{}
 }
 function reset(){
-  keys.clear();tracks=[];powderBits=[];lastPrint=null;notice=null;runTime=0;
+  keys.clear();touchKeys.clear();tracks=[];powderBits=[];lastPrint=null;notice=null;runTime=0;
   inputJump=false;releaseJump=false;
   player={...freshRide(),launch:0,air:0,lean:0,stun:0,angle:0,brake:0,rotation:0,x:0,y:hill(0,0),s:0,grab:0,tuck:0,charge:0,compress:0,speed:0,
     camYaw:0,camY:hill(0,0),vy:0,score:0,hits:0,multi:1,spin:0,grabTime:0,invulnerable:0,maxSpeed:0,bigAir:0,bestSpin:0,stance:0,correction:0,flightPose:0};
   for(let g of gates)g.hit=false;
 }
-const holding=(...names)=>names.some(key=>keys.has(key));
+const holding=(...names)=>names.some(key=>keys.has(key)||touchKeys.has(key));
 const score=()=>round(player.score+player.s*.5);
 function shout(name,details,good=true){
   notice={name,details,good,time:runTime};
@@ -61,6 +62,25 @@ function touchDown(impact){
   shout(glide?'SOFT LANDING':cliff&&!degrees?'CLIFF CLEARED':trick,'+'+number(points)+' PTS'+(p.multi>1?'   ×'+p.multi:''));
   fx('land');
 }
+// Steer relative to the downhill line. Keep the heading continuous at
+// takeoff, including when an automatic launch happens mid-carve.
+function steerAir(p,turn,dt){
+  const center=route(p.s),offset=p.x-center;
+  const span=clamp(p.speed*.23,3,12);
+  const bend=Math.atan((route(p.s+span)-center)/span);
+  const width=mix(9.5,run.width-1.6,smooth((p.s-30)/14));
+  const side=Math.sign(offset);
+  // At jet speed, leave room to ease into a turn before the trail edge.
+  const outward=max(0,side*(p.angle-bend));
+  const margin=clamp(2.8+p.speed*outward*.21,2.8,width*.72);
+  const edge=smooth(1-(width-abs(offset))/margin);
+  const authority=p.canopy?.54:clamp(12/max(1,p.speed),.26,.49);
+  let steering=turn*authority;
+  if(side*steering>0)steering*=1-edge;
+  const goal=clamp(bend+steering-side*edge*.23,-1.05,1.05);
+  const response=p.canopy?4.6:turn?6.9:4.8;
+  p.angle=follow(p.angle,goal,response+edge*3,dt);
+}
 // Fixed step integration. Integrate gravity along the board on snow and in
 // world space in flight. Sample ahead of a lip to pick up its launch angle.
 function physics(dt){
@@ -76,13 +96,17 @@ function physics(dt){
   p.compress=follow(p.compress,0,7.6,dt);
   p.tuck=follow(p.tuck,+fast*(p.air?0:1),7,dt);
   p.brake=follow(p.brake,+(stop&&!p.air),9,dt);
-  p.lean=follow(p.lean,p.air&&!p.canopy?0:turn*(1-p.stun),7.4,dt);
-  p.grab=follow(p.grab,+(holding('KeyX','ShiftLeft','ShiftRight')&&p.air>0&&!p.canopy),10,dt);
+  const grabbing=holding('KeyX','ShiftLeft','ShiftRight')&&p.air>0&&!p.canopy;
+  p.lean=follow(p.lean,turn*(1-p.stun)*(p.air&&!p.canopy?.58:1),7.4,dt);
+  p.grab=follow(p.grab,+grabbing,10,dt);
   if(p.air){
+    steerAir(p,turn,dt);
     p.air+=dt;
     if(p.grab>.55)p.grabTime+=dt;
-    let target=p.canopy?0:turn?turn*6.72:clamp((round(p.rotation/PI)*PI-p.rotation)*11,-6,6);
-    p.spin=follow(p.spin,target,turn?9:19,dt);
+    // Tricks rotate the rider around the flight path, never the camera.
+    const spin=grabbing?turn:0;
+    const target=spin?spin*6.72:clamp((round(p.rotation/PI)*PI-p.rotation)*11,-6,6);
+    p.spin=follow(p.spin,target,spin?9:19,dt);
     p.rotation+=p.spin*dt;
   }else{
     const center=route(p.s);
@@ -119,7 +143,7 @@ function physics(dt){
   const diff=p.x-route(p.s),bound=mix(9.5,run.width-1.6,smooth((p.s-30)/14));
   if(abs(diff)>bound){
     p.x=route(p.s)+Math.sign(diff)*bound;
-    p.angle=-Math.sign(diff)*.31;
+    if(!p.air)p.angle=-Math.sign(diff)*.31;
     if(!p.air&&p.speed>12&&p.invulnerable<=0)crash();
   }
   const ground=hill(p.x,p.s);
@@ -148,7 +172,7 @@ function physics(dt){
       fx('gate');
     }else p.multi=1;
   }
-  p.camYaw=follow(p.camYaw,p.angle*.69,4.7,dt);
+  p.camYaw=follow(p.camYaw,p.angle*(p.air?.56:.69),4.7,dt);
   // Filter local roughness but follow the overall descent without camera lag.
   const ref=baseHeight(p.x,p.s);
   let lift=max(0,p.y-ref);
